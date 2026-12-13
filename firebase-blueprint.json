@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "TaskNote": {
+      "title": "TaskNote",
+      "description": "A user-owned note, daily task, or interactive checklist entry stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent user document."
+        },
+        "title": {
+          "type": "string",
+          "description": "Note or task title (0 to 160 characters)."
+        },
+        "body": {
+          "type": "string",
+          "description": "Freeform note body text (0 to 5000 characters)."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["NOTE", "CHECKLIST"],
+          "description": "Primary entry type: NOTE or CHECKLIST."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category label such as Daily, Work, Personal, Errands, or Ideas (1 to 30 characters)."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"],
+          "description": "Task priority level."
+        },
+        "colorTone": {
+          "type": "string",
+          "enum": ["DEFAULT", "COBALT", "AMBER", "SAGE", "ROSE", "LAVENDER"],
+          "description": "Adaptive light/dark note card tint token."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the note/task is pinned to the top."
+        },
+        "dailyTask": {
+          "type": "boolean",
+          "description": "Whether the note/task belongs to the Today daily focus."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Whether the overall task or checklist is completed."
+        },
+        "dueDateKey": {
+          "type": "string",
+          "description": "Optional ISO date string YYYY-MM-DD or empty string when unscheduled."
+        },
+        "checklist": {
+          "type": "array",
+          "description": "Bounded list (max 50 items) of {id, text, completed} checklist rows."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-generated creation timestamp via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-generated last update timestamp via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "body",
+        "kind",
+        "category",
+        "priority",
+        "colorTone",
+        "pinned",
+        "dailyTask",
+        "completed",
+        "dueDateKey",
+        "checklist",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/TaskNote"
+      },
+      "description": "User-scoped notes, daily tasks, and checklists isolated per authenticated user."
+    }
+  }
+}

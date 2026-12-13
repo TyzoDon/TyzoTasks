@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Tyzo Tasks</string>
+    <string name="tagline_subtitle">Daily notes, tasks &amp; checklists</string>
+    <string name="auth_headline">Organize your day with clarity.</string>
+    <string name="auth_description">Capture quick notes, plan daily tasks, and check off checklists — seamlessly in Light &amp; Dark mode.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="search_placeholder">Search notes, tasks, or items…</string>
+    <string name="new_checklist">New Checklist</string>
+    <string name="new_note">New Note</string>
+    <string name="today_focus">Today\'s Focus</string>
+    <string name="pinned_section">Pinned</string>
+    <string name="all_entries_section">Notes &amp; Tasks</string>
+    <string name="empty_state_title">Your workspace is clear</string>
+    <string name="empty_state_body">Jot down a quick note or start a daily checklist to stay on track today.</string>
+    <string name="empty_filter_title">Nothing matches this view</string>
+    <string name="empty_filter_body">Try clearing your search or switching filters to see your other notes and tasks.</string>
+    <string name="appearance_and_account">Appearance &amp; Account</string>
+    <string name="theme_mode_label">Theme Mode</string>
+    <string name="layout_mode_label">Card Layout</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+</resources>

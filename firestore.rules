@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidChecklistItem(item) {
+      return item is map &&
+        item.keys().hasAll(['id', 'text', 'completed']) &&
+        item.keys().hasOnly(['id', 'text', 'completed']) &&
+        item.id is string && item.id.size() >= 1 && item.id.size() <= 64 &&
+        item.text is string && item.text.size() <= 300 &&
+        item.completed is bool;
+    }
+
+    function isValidTaskNote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.title is string && data.title.size() <= 160 &&
+        data.body is string && data.body.size() <= 5000 &&
+        data.kind in ['NOTE', 'CHECKLIST'] &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 30 &&
+        data.priority in ['LOW', 'MEDIUM', 'HIGH'] &&
+        data.colorTone in ['DEFAULT', 'COBALT', 'AMBER', 'SAGE', 'ROSE', 'LAVENDER'] &&
+        data.pinned is bool &&
+        data.dailyTask is bool &&
+        data.completed is bool &&
+        data.dueDateKey is string && data.dueDateKey.size() <= 16 &&
+        data.checklist is list && data.checklist.size() <= 50 &&
+        (data.checklist.size() == 0 || isValidChecklistItem(data.checklist[0])) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isTogglePinAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt']);
+    }
+
+    function isToggleCompleteAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'checklist', 'updatedAt']);
+    }
+
+    function isEditNoteAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'title',
+        'body',
+        'kind',
+        'category',
+        'priority',
+        'colorTone',
+        'pinned',
+        'dailyTask',
+        'completed',
+        'dueDateKey',
+        'checklist',
+        'updatedAt'
+      ]);
+    }
+
+    match /users/{userId}/notes/{noteId} {
+      allow get: if isOwner(userId) && isValidId(noteId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(noteId) &&
+        incoming().keys().hasAll([
+          'userId', 'title', 'body', 'kind', 'category', 'priority',
+          'colorTone', 'pinned', 'dailyTask', 'completed', 'dueDateKey',
+          'checklist', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'title', 'body', 'kind', 'category', 'priority',
+          'colorTone', 'pinned', 'dailyTask', 'completed', 'dueDateKey',
+          'checklist', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTaskNote(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(noteId) &&
+        isValidTaskNote(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (isTogglePinAction() || isToggleCompleteAction() || isEditNoteAction());
+
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+  }
+}

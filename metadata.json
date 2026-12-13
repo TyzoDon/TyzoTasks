@@ -1,0 +1,6 @@
+{
+  "name": "Tyzo Tasks",
+  "description": "A daily notes, tasks, and checklists app with light and dark mode support and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
